@@ -1,0 +1,14 @@
+node_modules
+.pnpm-store
+
+.next
+dist
+coverage
+
+.env
+.env.local
+.env.*.local
+
+apps/server/prisma/dev.db
+apps/server/prisma/dev.db-journal
+verse-prod-*.json

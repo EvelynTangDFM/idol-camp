@@ -1,0 +1,120 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  username  String   @unique
+  funds     Int      @default(20000)
+  idols     Idol[]
+  createdAt DateTime @default(now())
+}
+
+model Idol {
+  id             String   @id @default(uuid())
+  userId         String
+  name           String
+  day            Int      @default(1)
+  gameStartDate  DateTime @db.Date
+
+  traits         Json
+  publicStats    Json
+  privateStats   Json
+  storyFlags     Json     @default("{}")
+
+  user           User     @relation(fields: [userId], references: [id])
+  schedules      Schedule[]
+  events         EventLog[]
+  messages       Message[]
+  createdAt      DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Schedule {
+  id          String   @id @default(uuid())
+  idolId      String
+  startTime   DateTime
+  endTime     DateTime
+  activity    String
+  isCompleted Boolean  @default(false)
+  idol        Idol     @relation(fields: [idolId], references: [id])
+
+  @@index([idolId, startTime])
+}
+
+model EventLog {
+  id        String   @id @default(uuid())
+  idolId    String
+  type      String
+  severity  String   @default("MINOR")
+  timestamp DateTime @default(now())
+  content   Json
+  idol      Idol     @relation(fields: [idolId], references: [id])
+
+  @@index([idolId, timestamp])
+}
+
+model Message {
+  id         String   @id @default(uuid())
+  idolId     String
+  sender     String
+  content    String
+  isDecision Boolean  @default(false)
+  readStatus String?  @default("sent")
+  timestamp  DateTime @default(now())
+  idol       Idol     @relation(fields: [idolId], references: [id])
+
+  @@index([idolId, timestamp])
+}
+
+model StorylineTemplate {
+  id          String   @id @default(uuid())
+  triggerDay  Int
+  triggerCond Json?
+  source      String
+  content     Json
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  @@index([triggerDay, isActive])
+  @@unique([triggerDay, source])
+}
+
+model MarketActionTemplate {
+  id             String  @id @default(uuid())
+  actionId       String  @unique
+  name           String
+  costFunds      Int
+  checkRule      Json
+  successOutcome Json
+  failureOutcome Json
+  isActive       Boolean @default(true)
+}
+
+model PersonaTag {
+  id          String  @id @default(uuid())
+  tagId       String  @unique
+  name        String
+  category    String
+  rarity      String
+  traitMods   Json
+  skillMods   Json
+  description String
+  isActive    Boolean @default(true)
+}
+
+model ScheduleActivityConfig {
+  id            String  @id @default(uuid())
+  activity      String  @unique
+  name          String
+  durationHours Float
+  baseRewards   Json
+  baseCosts     Json
+  isTraining    Boolean @default(false)
+}
